@@ -1,203 +1,136 @@
+
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo Game Lobby</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10101c;
-      color: #fff;
-      min-height: 100vh;
-    }
-    header {
-      background: #1d1833;
-      padding: 18px 5%;
-      border-bottom: 2px solid #a46cff;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 24px;
-      color: #e6c8ff;
-    }
-    main {
-      max-width: 900px;
-      margin: auto;
-      padding: 24px 16px;
-    }
-    .panel {
-      background: #211b35;
-      border: 1px solid #493663;
-      border-radius: 20px;
-      padding: 24px;
-      text-align: center;
-    }
-    .balance {
-      color: #ffd66b;
-      font-size: 20px;
-      font-weight: bold;
-    }
-    .reels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 24px 0;
-    }
-    .reel {
-      background: #fff4dc;
-      color: #211b35;
-      border: 3px solid #e8b84e;
-      border-radius: 14px;
-      padding: 20px 4px;
-      font-size: clamp(32px, 9vw, 72px);
-    }
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 14px 24px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #ffd166;
-      color: #241a12;
-    }
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-    .reset {
-      background: #493663;
-      color: white;
-      margin: 10px 0;
-    }
-    #status {
-      min-height: 24px;
-      color: #e6c8ff;
-    }
-    .note {
-      color: #bcb3cc;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Game Lobby</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101019;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#191924;border-bottom:1px solid #38384a;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:22px;margin:0;color:#ffc84a}
+main{max-width:950px;margin:auto;padding:24px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+button{cursor:pointer;border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:bold}
+.tile{background:linear-gradient(145deg,#562170,#251234);color:white;min-height:160px}
+.tile span{display:block;font-size:48px;margin-bottom:12px}
+#game{background:#202030;border:1px solid #424258;border-radius:20px;padding:24px;text-align:center;margin-top:20px}
+.reels{display:flex;justify-content:center;gap:10px;margin:24px 0}
+.reel{background:#fff;color:#222;border-radius:12px;width:30%;max-width:110px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(32px,9vw,60px)}
+#spin{background:#ffc84a;color:#201500;min-width:160px}
+button:disabled{opacity:.5;cursor:wait}
+#back,#reset{background:#38384a;color:white}
+#balance{color:#ffc84a;font-weight:bold}
+#result{min-height:24px}
+small{color:#aaa}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Demo Game Lobby</h1>
-  </header>
-
-  <main>
-    <section class="panel">
-      <h2>Lucky Symbols</h2>
-      <p class="balance">
-        Virtual coins: <span id="coins">100</span>
-      </p>
-
-      <div class="reels">
-        <div class="reel">🍒</div>
-        <div class="reel">⭐</div>
-        <div class="reel">💎</div>
-      </div>
-
-      <button id="spin" type="button">SPIN</button>
-      <button id="reset" class="reset" type="button">
-        Reset
-      </button>
-
-      <p id="status" aria-live="polite">
-        Spin চাপ দিয়ে শুরু করো।
-      </p>
-      <p class="note">
-        Educational demo — no real money.
-      </p>
-    </section>
-  </main>
-
-  <script>
-    const symbols = ["🍒", "⭐", "💎", "🍋", "🍇", "🔔"];
-    const reels = document.querySelectorAll(".reel");
-    const coinDisplay = document.getElementById("coins");
-    const spinButton = document.getElementById("spin");
-    const resetButton = document.getElementById("reset");
-    const statusText = document.getElementById("status");
-
-    let coins = 100;
-    let spinning = false;
-
-    function randomSymbol() {
-      const index = Math.floor(Math.random() * symbols.length);
-      return symbols[index];
-    }
-
-    function updateDisplay() {
-      coinDisplay.textContent = coins;
-      spinButton.disabled = spinning || coins < 1;
-      resetButton.disabled = spinning;
-    }
-
-    spinButton.addEventListener("click", () => {
-      if (spinning || coins < 1) return;
-
-      spinning = true;
-      coins -= 1;
-      updateDisplay();
-      statusText.textContent = "রিল ঘুরছে...";
-
-      const animation = setInterval(() => {
-        reels.forEach(reel => {
-          reel.textContent = randomSymbol();
-        });
-      }, 90);
-
-      setTimeout(() => {
-        clearInterval(animation);
-
-        const result = [
-          randomSymbol(),
-          randomSymbol(),
-          randomSymbol()
-        ];
-
-        reels.forEach((reel, i) => {
-          reel.textContent = result[i];
-        });
-
-        const matches = new Set(result).size;
-
-        if (matches === 1) {
-          coins += 10;
-          statusText.textContent = "তিনটি মিলেছে! ১০ কয়েন যোগ হয়েছে।";
-        } else if (matches === 2) {
-          coins += 2;
-          statusText.textContent = "দুটি মিলেছে! ২ কয়েন যোগ হয়েছে।";
-        } else {
-          statusText.textContent = "আবার Spin করতে পারো।";
-        }
-
-        spinning = false;
-
-        if (coins === 0) {
-          statusText.textContent = "কয়েন শেষ। Reset চাপো।";
-        }
-
-        updateDisplay();
-      }, 1200);
-    });
-
-    resetButton.addEventListener("click", () => {
-      if (spinning) return;
-
-      coins = 100;
-      reels[0].textContent = "🍒";
-      reels[1].textContent = "⭐";
-      reels[2].textContent = "💎";
-      statusText.textContent = "গেম রিসেট হয়েছে।";
-      updateDisplay();
-    });
-
-    updateDisplay();
-  </script>
+<header>
+<h1>GAME LOBBY</h1>
+<div id="balance"></div>
+</header>
+<main>
+<section id="lobby">
+<h2>Choose a game</h2>
+<div class="grid" id="games"></div>
+</section>
+<section id="game" hidden>
+<button id="back">← Lobby</button>
+<h2 id="gameTitle"></h2>
+<div class="reels">
+<div class="reel">?</div>
+<div class="reel">?</div>
+<div class="reel">?</div>
+</div>
+<p>Each spin uses 10 demo coins.</p>
+<button id="spin">SPIN</button>
+<p id="result" aria-live="polite">Ready to play</p>
+<button id="reset">Reset coins</button>
+</section>
+<p><small>Educational demo • Virtual coins only</small></p>
+</main>
+<script>
+const games = [
+ {name:"Fruit Reels", icons:["🍒","🍋","🍇","🍉","🍊"]},
+ {name:"Star Reels", icons:["⭐","🌙","☀️","🌍","☄️"]},
+ {name:"Gem Reels", icons:["💎","🔮","👑","💠","✨"]}
+];
+let coins = 1000;
+let current = null;
+let spinning = false;
+const $ = id => document.getElementById(id);
+const reels = [...document.querySelectorAll(".reel")];
+function update(){
+ $("balance").textContent = "🪙 " + coins;
+}
+function pick(){
+ return current.icons[Math.floor(Math.random()*current.icons.length)];
+}
+games.forEach(g=>{
+ const b=document.createElement("button");
+ b.className="tile";
+ b.innerHTML="<span>"+g.icons[0]+"</span>"+g.name;
+ b.onclick=()=>{
+  current=g;
+  $("lobby").hidden=true;
+  $("game").hidden=false;
+  $("gameTitle").textContent=g.name;
+  reels.forEach(r=>r.textContent=pick());
+  $("result").textContent="Ready to play";
+ };
+ $("games").appendChild(b);
+});
+$("back").onclick=()=>{
+ if(spinning)return;
+ $("game").hidden=true;
+ $("lobby").hidden=false;
+};
+$("reset").onclick=()=>{
+ if(spinning)return;
+ coins=1000;
+ update();
+ $("result").textContent="Demo coins reset.";
+};
+$("spin").onclick=()=>{
+ if(spinning || !current)return;
+ if(coins<10){
+  $("result").textContent="Reset coins to continue.";
+  return;
+ }
+ spinning=true;
+ coins-=10;
+ update();
+ $("spin").disabled=true;
+ $("back").disabled=true;
+ $("reset").disabled=true;
+ $("result").textContent="Spinning...";
+ const final=reels.map(()=>pick());
+ let ticks=0;
+ const timer=setInterval(()=>{
+  reels.forEach(r=>r.textContent=pick());
+  ticks++;
+  if(ticks>=15){
+   clearInterval(timer);
+   reels.forEach((r,i)=>r.textContent=final[i]);
+   let reward=0;
+   if(final.every(x=>x===final[0])) reward=100;
+   else if(new Set(final).size===2) reward=20;
+   coins+=reward;
+   update();
+   $("result").textContent=reward
+    ? "Match! +"+reward+" demo coins"
+    : "No match. Try again.";
+   spinning=false;
+   $("spin").disabled=false;
+   $("back").disabled=false;
+   $("reset").disabled=false;
+  }
+ },80);
+};
+update();
+</script>
 </body>
 </html>
