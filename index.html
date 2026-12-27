@@ -1,172 +1,334 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo Game Lobby</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOJAN GAME LOBBY</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101019;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px 5%;background:#191924;border-bottom:1px solid #38384a;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0;color:#ffc84a}
-main{max-width:1000px;margin:auto;padding:24px 16px}
-input{width:100%;padding:14px;border:1px solid #49495d;border-radius:12px;background:#202030;color:white;font-size:16px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 24px}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:bold}
-.filter,#back,#reset{background:#38384a;color:white}
-.filter.active,#spin{background:#ffc84a;color:#201500}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
-.tile{background:linear-gradient(145deg,#562170,#251234);color:white;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
-.tile span{font-size:48px}
-.tile small{font-size:13px;color:#ddd}
-.tile:hover{outline:2px solid #ffc84a}
-#game{background:#202030;border:1px solid #424258;border-radius:20px;padding:24px;text-align:center}
-.reels{display:flex;justify-content:center;gap:10px;margin:24px 0}
-.reel{background:white;color:#222;border-radius:12px;width:30%;max-width:110px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(32px,9vw,60px)}
-#spin{min-width:150px}
-button:disabled{opacity:.5;cursor:wait}
-#balance{color:#ffc84a;font-weight:bold}
-#result{min-height:24px}
-small{color:#aaa}
-[hidden]{display:none!important}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#e8bd65;--dark:#090909;--panel:#17130e}
+body{
+ background:#090909;color:#fff;
+ font-family:Arial,Helvetica,sans-serif;
+}
+header{
+ height:76px;padding:0 7%;
+ display:flex;align-items:center;justify-content:space-between;
+ background:#100e0a;border-bottom:1px solid #76551f;
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-size:23px;font-weight:900;color:var(--gold);letter-spacing:2px}
+.logo span{color:white}
+nav{display:flex;gap:25px;align-items:center}
+nav a{color:#ddd;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--gold)}
+.hero{
+ margin:28px auto 35px;width:90%;max-width:1250px;
+ min-height:280px;border:1px solid #8e682d;border-radius:14px;
+ overflow:hidden;position:relative;
+ display:flex;align-items:center;
+ background:
+ radial-gradient(ellipse at 80% 50%,#a36a23 0%,transparent 35%),
+ linear-gradient(110deg,#160e08,#38200d 55%,#100d09);
+}
+.hero:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#100b07 5%,transparent 100%);
+}
+.hero-content{position:relative;z-index:1;padding:45px;max-width:650px}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:12px;margin-bottom:15px}
+.hero h1{font-size:clamp(32px,5vw,55px);line-height:1.1;margin-bottom:15px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d4c7b2;line-height:1.7;font-size:14px}
+.hero-tag{
+ display:inline-block;margin-top:22px;padding:10px 20px;
+ border:1px solid var(--gold);color:var(--gold);
+ border-radius:5px;font-size:11px;letter-spacing:2px
+}
+.section{width:90%;max-width:1250px;margin:0 auto 55px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.section h2{font-size:23px}
+.section h2 span{color:var(--gold)}
+.search{
+ background:#17130e;border:1px solid #584323;
+ color:white;padding:12px 15px;border-radius:6px;
+ width:230px;outline:none
+}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.cat{
+ padding:10px 17px;background:#17130e;color:#c9bda8;
+ border:1px solid #46351d;border-radius:5px;cursor:pointer;
+ font-size:12px
+}
+.cat.active,.cat:hover{background:#6c481c;color:#fff;border-color:var(--gold)}
+.grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px
+}
+.game{
+ background:#15120e;border:1px solid #3c2d18;border-radius:10px;
+ overflow:hidden;transition:.25s;cursor:pointer
+}
+.game:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 8px 28px #a06b2430}
+.art{
+ height:190px;position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.art:before,.art:after{content:"";position:absolute;border-radius:50%;filter:blur(2px)}
+.art .symbol{
+ position:relative;z-index:1;font-size:72px;
+ filter:drop-shadow(0 8px 12px #0009);
+ text-shadow:0 0 25px #fff5
+}
+.art .shine{
+ position:absolute;width:190px;height:190px;border:1px solid #ffffff35;
+ transform:rotate(45deg);box-shadow:0 0 35px #fff2,inset 0 0 30px #fff2
+}
+.fruit{background:radial-gradient(circle at 50% 45%,#b94d21,#3b100c 70%)}
+.fruit:before{width:150px;height:150px;background:#ffb52e55}
+.gems{background:radial-gradient(circle,#155c8c,#071727 75%)}
+.gems:before{width:160px;height:160px;background:#37b8ff55}
+.gold{background:radial-gradient(circle,#a36b20,#261606 75%)}
+.gold:before{width:160px;height:160px;background:#ffd66b55}
+.lucky{background:radial-gradient(circle,#743b9d,#180b2d 75%)}
+.lucky:before{width:160px;height:160px;background:#d58aff55}
+.wild{background:radial-gradient(circle,#247c54,#09241b 75%)}
+.wild:before{width:160px;height:160px;background:#65ffad55}
+.royal{background:radial-gradient(circle,#9b2443,#2c0715 75%)}
+.royal:before{width:160px;height:160px;background:#ff6b9d55}
+.game-info{padding:17px}
+.game-info h3{font-size:16px;margin-bottom:8px}
+.game-info p{font-size:12px;color:#a99d89}
+.game-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.tag{font-size:10px;color:var(--gold);letter-spacing:1px}
+.preview{
+ background:linear-gradient(120deg,#76501e,#bd9147);
+ border:0;color:#fff;padding:9px 13px;border-radius:4px;
+ font-size:11px;font-weight:bold;cursor:pointer
+}
+.preview:hover{filter:brightness(1.2)}
+.notice{
+ margin-top:28px;padding:17px;border:1px solid #4b391e;
+ border-radius:7px;background:#14110d;color:#b9aa91;
+ font-size:12px;line-height:1.7
+}
+footer{
+ border-top:1px solid #382a18;padding:28px 5%;
+ text-align:center;color:#887d6a;font-size:11px;line-height:2
+}
+.modal{
+ display:none;position:fixed;inset:0;background:#000d;
+ z-index:30;align-items:center;justify-content:center;padding:20px
+}
+.modal.show{display:flex}
+.modal-box{
+ width:100%;max-width:440px;background:#17130e;
+ border:1px solid var(--gold);border-radius:12px;
+ padding:30px;text-align:center;position:relative
+}
+.modal-box .big{font-size:60px;margin:15px}
+.modal-box h2{color:var(--gold);margin-bottom:12px}
+.modal-box p{font-size:13px;color:#c4b69e;line-height:1.8}
+.close{
+ position:absolute;right:15px;top:12px;
+ background:none;border:0;color:#fff;font-size:25px;cursor:pointer
+}
+.modal-btn{
+ margin-top:22px;padding:11px 24px;background:#76501e;
+ color:white;border:1px solid var(--gold);border-radius:5px;cursor:pointer
+}
+.empty{display:none;color:#bcae98;padding:25px 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){
+ header{padding:0 5%;height:65px}
+ .logo{font-size:17px}
+ nav{gap:12px}nav a{font-size:11px}
+ nav a:nth-child(2){display:none}
+ .hero{width:92%;min-height:250px}
+ .hero-content{padding:25px}
+ .section{width:92%}
+ .section-head{align-items:flex-start;flex-direction:column}
+ .search{width:100%}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .art{height:135px}
+ .art .symbol{font-size:51px}
+ .game-info{padding:12px}
+ .game-info h3{font-size:13px}
+ .game-info p{font-size:10px}
+ .game-bottom{gap:5px;flex-wrap:wrap}
+ .preview{padding:8px;font-size:10px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>GAME LOBBY</h1>
-<div id="balance"></div>
+ <div class="logo">MOJAN <span>GAMES</span></div>
+ <nav>
+  <a href="#">HOME</a>
+  <a href="#games">GAMES</a>
+  <a href="#about">ABOUT</a>
+ </nav>
 </header>
-<main>
-<section id="lobby">
-<h2>Choose a game</h2>
-<input id="search" type="search" placeholder="Search games..." aria-label="Search games">
-<div class="filters">
-<button class="filter active" data-cat="All">All</button>
-<button class="filter" data-cat="Fruit">Fruit</button>
-<button class="filter" data-cat="Space">Space</button>
-<button class="filter" data-cat="Gem">Gem</button>
-</div>
-<div class="grid" id="games"></div>
-<p id="empty" hidden>No games found.</p>
+
+<section class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">WELCOME TO MOJAN GAMES</div>
+  <h1>DISCOVER THE <span>GAME WORLD</span></h1>
+  <p>Explore a collection of beautifully presented game previews in one premium gaming lobby.</p>
+  <div class="hero-tag">PREVIEW LOBBY · DEMO EXPERIENCE</div>
+ </div>
 </section>
-<section id="game" hidden>
-<button id="back">← Lobby</button>
-<h2 id="gameTitle"></h2>
-<div class="reels">
-<div class="reel">?</div>
-<div class="reel">?</div>
-<div class="reel">?</div>
-</div>
-<p>Each spin uses 10 demo coins.</p>
-<button id="spin">SPIN</button>
-<p id="result" aria-live="polite">Ready to play</p>
-<button id="reset">Reset coins</button>
+
+<section class="section" id="games">
+ <div class="section-head">
+  <h2>EXPLORE <span>GAMES</span></h2>
+  <input class="search" id="search" type="search" placeholder="Search games...">
+ </div>
+
+ <div class="categories">
+  <button class="cat active" data-category="all">ALL GAMES</button>
+  <button class="cat" data-category="slots">SLOTS</button>
+  <button class="cat" data-category="classic">CLASSIC</button>
+  <button class="cat" data-category="adventure">ADVENTURE</button>
+ </div>
+
+ <div class="grid" id="gameGrid">
+
+  <article class="game" data-name="Golden Fortune" data-category="slots" data-icon="👑" data-desc="A golden-themed slot game concept preview.">
+   <div class="art gold"><div class="shine"></div><div class="symbol">👑</div></div>
+   <div class="game-info">
+    <h3>Golden Fortune</h3><p>Golden Collection</p>
+    <div class="game-bottom"><span class="tag">SLOTS</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+  <article class="game" data-name="Fruit Paradise" data-category="classic" data-icon="🍒" data-desc="A colorful fruit-themed classic game concept preview.">
+   <div class="art fruit"><div class="shine"></div><div class="symbol">🍒</div></div>
+   <div class="game-info">
+    <h3>Fruit Paradise</h3><p>Classic Collection</p>
+    <div class="game-bottom"><span class="tag">CLASSIC</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+  <article class="game" data-name="Diamond Quest" data-category="adventure" data-icon="💎" data-desc="A blue diamond adventure-themed game concept preview.">
+   <div class="art gems"><div class="shine"></div><div class="symbol">💎</div></div>
+   <div class="game-info">
+    <h3>Diamond Quest</h3><p>Adventure Collection</p>
+    <div class="game-bottom"><span class="tag">ADVENTURE</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+  <article class="game" data-name="Lucky Seven" data-category="slots" data-icon="7️⃣" data-desc="A classic lucky-seven themed game concept preview.">
+   <div class="art lucky"><div class="shine"></div><div class="symbol">7️⃣</div></div>
+   <div class="game-info">
+    <h3>Lucky Seven</h3><p>Lucky Collection</p>
+    <div class="game-bottom"><span class="tag">SLOTS</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+  <article class="game" data-name="Wild Jungle" data-category="adventure" data-icon="🌿" data-desc="A jungle-inspired adventure game concept preview.">
+   <div class="art wild"><div class="shine"></div><div class="symbol">🌿</div></div>
+   <div class="game-info">
+    <h3>Wild Jungle</h3><p>Adventure Collection</p>
+    <div class="game-bottom"><span class="tag">ADVENTURE</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+  <article class="game" data-name="Royal Crown" data-category="classic" data-icon="♛" data-desc="A royal red-and-gold themed game concept preview.">
+   <div class="art royal"><div class="shine"></div><div class="symbol">♛</div></div>
+   <div class="game-info">
+    <h3>Royal Crown</h3><p>Royal Collection</p>
+    <div class="game-bottom"><span class="tag">CLASSIC</span><button class="preview">VIEW PREVIEW</button></div>
+   </div>
+  </article>
+
+ </div>
+ <div class="empty" id="empty">No games found.</div>
+
+ <div class="notice" id="about">
+  <strong style="color:#e8bd65">ABOUT THIS LOBBY</strong><br>
+  This is an independent visual demo. All displayed games are concept previews.
+  No real-money gaming, deposits, withdrawals or playable games are available.
+  Third-party game integrations may be added only with the respective provider's
+  authorization and technical approval.
+ </div>
 </section>
-<p><small>Educational demo · Virtual coins only</small></p>
-</main>
+
+<footer>
+ MOJAN GAMES · INDEPENDENT DEMO LOBBY<br>
+ All game names and artwork shown here are illustrative concepts.
+</footer>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <button class="close" id="close">&times;</button>
+  <div class="big" id="modalIcon">👑</div>
+  <h2 id="modalTitle">Game Preview</h2>
+  <p id="modalDesc"></p>
+  <p style="margin-top:12px;color:#e8bd65">COMING SOON</p>
+  <button class="modal-btn" id="modalClose">BACK TO LOBBY</button>
+ </div>
+</div>
+
 <script>
-const games=[
- {name:"Fruit Reels",cat:"Fruit",icons:["🍒","🍋","🍇","🍉","🍊"]},
- {name:"Star Reels",cat:"Space",icons:["⭐","🌙","☀️","🌍","☄️"]},
- {name:"Gem Reels",cat:"Gem",icons:["💎","🔮","👑","💠","✨"]}
-];
-let coins=1000,current=null,spinning=false,category="All";
-const $=id=>document.getElementById(id);
-const reels=[...document.querySelectorAll(".reel")];
-function update(){
- $("balance").textContent="🪙 "+coins;
+const cards = [...document.querySelectorAll(".game")];
+const modal = document.getElementById("modal");
+
+function openPreview(card){
+ document.getElementById("modalIcon").textContent = card.dataset.icon;
+ document.getElementById("modalTitle").textContent = card.dataset.name;
+ document.getElementById("modalDesc").textContent = card.dataset.desc;
+ modal.classList.add("show");
 }
-function pick(){
- return current.icons[Math.floor(Math.random()*current.icons.length)];
-}
-function render(){
- const query=$("search").value.trim().toLowerCase();
- const filtered=games.filter(g=>
-  (category==="All"||g.cat===category)&&
-  g.name.toLowerCase().includes(query)
- );
- $("games").replaceChildren();
- $("empty").hidden=filtered.length>0;
- filtered.forEach(g=>{
-  const b=document.createElement("button");
-  b.className="tile";
-  const icon=document.createElement("span");
-  icon.textContent=g.icons[0];
-  const name=document.createElement("strong");
-  name.textContent=g.name;
-  const cat=document.createElement("small");
-  cat.textContent=g.cat;
-  b.append(icon,name,cat);
-  b.onclick=()=>{
-   current=g;
-   $("lobby").hidden=true;
-   $("game").hidden=false;
-   $("gameTitle").textContent=g.name;
-   reels.forEach(r=>r.textContent=pick());
-   $("result").textContent="Ready to play";
-  };
-  $("games").appendChild(b);
+
+cards.forEach(card=>{
+ card.querySelector(".preview").addEventListener("click",()=>openPreview(card));
+ card.addEventListener("click",e=>{
+  if(!e.target.closest("button")) openPreview(card);
  });
-}
-$("search").addEventListener("input",render);
-document.querySelectorAll(".filter").forEach(b=>{
- b.onclick=()=>{
-  category=b.dataset.cat;
-  document.querySelectorAll(".filter").forEach(x=>
-   x.classList.toggle("active",x===b)
-  );
-  render();
- };
 });
-$("back").onclick=()=>{
- if(spinning)return;
- $("game").hidden=true;
- $("lobby").hidden=false;
-};
-$("reset").onclick=()=>{
- if(spinning)return;
- coins=1000;
- update();
- $("result").textContent="Demo coins reset.";
-};
-$("spin").onclick=()=>{
- if(spinning||!current)return;
- if(coins<10){
-  $("result").textContent="Reset coins to continue.";
-  return;
- }
- spinning=true;
- coins-=10;
- update();
- $("spin").disabled=true;
- $("back").disabled=true;
- $("reset").disabled=true;
- $("result").textContent="Spinning...";
- const final=reels.map(()=>pick());
- let ticks=0;
- const timer=setInterval(()=>{
-  reels.forEach(r=>r.textContent=pick());
-  ticks++;
-  if(ticks>=15){
-   clearInterval(timer);
-   reels.forEach((r,i)=>r.textContent=final[i]);
-   let reward=0;
-   if(final.every(x=>x===final[0]))reward=100;
-   else if(new Set(final).size===2)reward=20;
-   coins+=reward;
-   update();
-   $("result").textContent=reward
-    ?"Match! +"+reward+" demo coins"
-    :"No match. Try again.";
-   spinning=false;
-   $("spin").disabled=false;
-   $("back").disabled=false;
-   $("reset").disabled=false;
-  }
- },80);
-};
-render();
-update();
+
+function closePreview(){modal.classList.remove("show")}
+document.getElementById("close").onclick=closePreview;
+document.getElementById("modalClose").onclick=closePreview;
+modal.addEventListener("click",e=>{if(e.target===modal)closePreview()});
+
+let selected="all";
+
+function filterGames(){
+ const query=document.getElementById("search").value.toLowerCase();
+ let count=0;
+
+ cards.forEach(card=>{
+  const categoryMatch=selected==="all"||card.dataset.category===selected;
+  const searchMatch=card.dataset.name.toLowerCase().includes(query);
+  const show=categoryMatch&&searchMatch;
+  card.style.display=show?"":"none";
+  if(show)count++;
+ });
+ document.getElementById("empty").style.display=count?"none":"block";
+}
+
+document.querySelectorAll(".cat").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  selected=button.dataset.category;
+  filterGames();
+ });
+});
+
+document.getElementById("search").addEventListener("input",filterGames);
+
+/*
+FUTURE AUTHORIZED GAME INTEGRATION:
+When a provider grants permission, follow its official API/SDK/embed
+documentation and terms. Add its integration through a separate,
+provider-approved module. Do not insert unapproved game URLs here.
+*/
 </script>
 </body>
 </html>
