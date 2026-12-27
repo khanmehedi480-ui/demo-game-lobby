@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Game Lobby</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #10101c;
+      color: #fff;
+      min-height: 100vh;
+    }
+    header {
+      background: #1d1833;
+      padding: 18px 5%;
+      border-bottom: 2px solid #a46cff;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #e6c8ff;
+    }
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 24px 16px;
+    }
+    .panel {
+      background: #211b35;
+      border: 1px solid #493663;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+    .balance {
+      color: #ffd66b;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 24px 0;
+    }
+    .reel {
+      background: #fff4dc;
+      color: #211b35;
+      border: 3px solid #e8b84e;
+      border-radius: 14px;
+      padding: 20px 4px;
+      font-size: clamp(32px, 9vw, 72px);
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #ffd166;
+      color: #241a12;
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .reset {
+      background: #493663;
+      color: white;
+      margin: 10px 0;
+    }
+    #status {
+      min-height: 24px;
+      color: #e6c8ff;
+    }
+    .note {
+      color: #bcb3cc;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Demo Game Lobby</h1>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Lucky Symbols</h2>
+      <p class="balance">
+        Virtual coins: <span id="coins">100</span>
+      </p>
+
+      <div class="reels">
+        <div class="reel">🍒</div>
+        <div class="reel">⭐</div>
+        <div class="reel">💎</div>
+      </div>
+
+      <button id="spin" type="button">SPIN</button>
+      <button id="reset" class="reset" type="button">
+        Reset
+      </button>
+
+      <p id="status" aria-live="polite">
+        Spin চাপ দিয়ে শুরু করো।
+      </p>
+      <p class="note">
+        Educational demo — no real money.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const symbols = ["🍒", "⭐", "💎", "🍋", "🍇", "🔔"];
+    const reels = document.querySelectorAll(".reel");
+    const coinDisplay = document.getElementById("coins");
+    const spinButton = document.getElementById("spin");
+    const resetButton = document.getElementById("reset");
+    const statusText = document.getElementById("status");
+
+    let coins = 100;
+    let spinning = false;
+
+    function randomSymbol() {
+      const index = Math.floor(Math.random() * symbols.length);
+      return symbols[index];
+    }
+
+    function updateDisplay() {
+      coinDisplay.textContent = coins;
+      spinButton.disabled = spinning || coins < 1;
+      resetButton.disabled = spinning;
+    }
+
+    spinButton.addEventListener("click", () => {
+      if (spinning || coins < 1) return;
+
+      spinning = true;
+      coins -= 1;
+      updateDisplay();
+      statusText.textContent = "রিল ঘুরছে...";
+
+      const animation = setInterval(() => {
+        reels.forEach(reel => {
+          reel.textContent = randomSymbol();
+        });
+      }, 90);
+
+      setTimeout(() => {
+        clearInterval(animation);
+
+        const result = [
+          randomSymbol(),
+          randomSymbol(),
+          randomSymbol()
+        ];
+
+        reels.forEach((reel, i) => {
+          reel.textContent = result[i];
+        });
+
+        const matches = new Set(result).size;
+
+        if (matches === 1) {
+          coins += 10;
+          statusText.textContent = "তিনটি মিলেছে! ১০ কয়েন যোগ হয়েছে।";
+        } else if (matches === 2) {
+          coins += 2;
+          statusText.textContent = "দুটি মিলেছে! ২ কয়েন যোগ হয়েছে।";
+        } else {
+          statusText.textContent = "আবার Spin করতে পারো।";
+        }
+
+        spinning = false;
+
+        if (coins === 0) {
+          statusText.textContent = "কয়েন শেষ। Reset চাপো।";
+        }
+
+        updateDisplay();
+      }, 1200);
+    });
+
+    resetButton.addEventListener("click", () => {
+      if (spinning) return;
+
+      coins = 100;
+      reels[0].textContent = "🍒";
+      reels[1].textContent = "⭐";
+      reels[2].textContent = "💎";
+      statusText.textContent = "গেম রিসেট হয়েছে।";
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
